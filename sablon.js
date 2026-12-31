@@ -1,0 +1,16 @@
+// Hazır başlangıç programları. Hareket: [ad, kas, set, tekrar]
+{
+const g=(ad,odak,...ex)=>({ad,odak,ex:ex.map(([ad,kas,set,tek])=>({ad,kas,set,tek,not:''}))}),D='';
+const A=g('Tüm vücut A','Squat ve itiş',['Squat','Ön bacak',3,'6-10'],['Bench press','Göğüs',3,'6-10'],['Seated cable row','Üst sırt',3,'8-12'],['Romanian deadlift','Arka bacak',2,'8-12'],['Lateral raise','Yan omuz',3,'12-15'],['Crunch','Karın',2,'10-15']);
+const B=g('Tüm vücut B','Bacak pres ve çekiş',['Leg press','Ön bacak',3,'8-12'],['Lat pulldown','Kanat',3,'8-12'],['Incline dumbbell press','Göğüs',3,'8-12'],['Leg curl','Arka bacak',3,'10-15'],['Biceps curl','Ön kol',3,'10-15'],['Triceps pushdown','Arka kol',3,'10-15'],['Calf raise','Baldır',3,'10-15']);
+const C=g('Tüm vücut C','Dengeleyici gün',['Leg extension','Ön bacak',3,'10-15'],['Hip thrust','Kalça',3,'8-12'],['Machine chest press','Göğüs',3,'8-12'],['Chest supported row','Üst sırt',3,'8-12'],['Lateral raise','Yan omuz',3,'12-15'],['Biceps curl','Ön kol',2,'10-15'],['Triceps pushdown','Arka kol',2,'10-15'],['Calf raise','Baldır',2,'10-15']);
+const ustA=g('Üst A','Göğüs ve sırt',['Bench press','Göğüs',3,'6-10'],['Seated cable row','Üst sırt',3,'8-12'],['Lat pulldown','Kanat',3,'8-12'],['Lateral raise','Yan omuz',3,'12-15'],['Biceps curl','Ön kol',2,'10-15'],['Triceps pushdown','Arka kol',2,'10-15']);
+const altA=g('Alt A','Ön bacak ağırlıklı',['Squat','Ön bacak',3,'6-10'],['Leg extension','Ön bacak',2,'10-15'],['Leg curl','Arka bacak',3,'10-15'],['Calf raise','Baldır',3,'10-15'],['Crunch','Karın',3,'10-15']);
+const ustB=g('Üst B','Omuz ve sırt',['Incline dumbbell press','Göğüs',3,'8-12'],['Chest supported row','Üst sırt',3,'8-12'],['Lat pulldown','Kanat',3,'8-12'],['Lateral raise','Yan omuz',3,'12-15'],['Reverse pec deck','Arka omuz',3,'12-15'],['Biceps curl','Ön kol',3,'10-15'],['Triceps pushdown','Arka kol',3,'10-15']);
+const altB=g('Alt B','Arka bacak ağırlıklı',['Romanian deadlift','Arka bacak',3,'8-12'],['Leg press','Ön bacak',3,'8-12'],['Hip thrust','Kalça',2,'8-12'],['Leg curl','Arka bacak',2,'10-15'],['Calf raise','Baldır',3,'10-15'],['Crunch','Karın',2,'10-15']);
+const it=g('İtiş','Göğüs, omuz, arka kol',['Bench press','Göğüs',3,'6-10'],['Incline dumbbell press','Göğüs',3,'8-12'],['Lateral raise','Yan omuz',4,'12-15'],['Triceps pushdown','Arka kol',3,'10-15']);
+const ce=g('Çekiş','Sırt, arka omuz, ön kol',['Lat pulldown','Kanat',3,'8-12'],['Seated cable row','Üst sırt',3,'8-12'],['Reverse pec deck','Arka omuz',3,'12-15'],['Biceps curl','Ön kol',3,'10-15']);
+const ba=g('Bacak','Bacak, baldır, karın',['Squat','Ön bacak',3,'6-10'],['Romanian deadlift','Arka bacak',2,'8-12'],['Leg extension','Ön bacak',2,'10-15'],['Leg curl','Arka bacak',3,'10-15'],['Calf raise','Baldır',3,'10-15'],['Crunch','Karın',2,'10-15']);
+const not='Genel bir başlangıç programı, sana özel hazırlanmadı. Hareketleri Program bölümünden değiştirebilirsin.';
+self.SABLON={2:{ad:'Tüm vücut, haftada 2 gün',not,dongu:[A.ad,D,D,B.ad,D,D,D],gunler:[A,B]},3:{ad:'Tüm vücut, haftada 3 gün',not,dongu:[A.ad,D,B.ad,D,C.ad,D,D],gunler:[A,B,C]},4:{ad:'Üst ve alt vücut, haftada 4 gün',not,dongu:[ustA.ad,altA.ad,D,ustB.ad,altB.ad,D,D],gunler:[ustA,altA,ustB,altB]},5:{ad:'İtiş, çekiş, bacak',not:not+' Üç gün çalış, bir gün dinlen.',dongu:[it.ad,ce.ad,ba.ad,D],gunler:[it,ce,ba]}};
+}

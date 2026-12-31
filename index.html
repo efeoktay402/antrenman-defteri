@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Antrenman defteri</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Uyku, yemek, su ve antrenman defteri. Üyelik yok, kayıtlar yalnızca bu cihazda kalır.">
+<meta name="theme-color" content="#c8161d"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="ikon/192.png"><link rel="apple-touch-icon" href="ikon/180.png"><meta name="apple-mobile-web-app-title" content="Defter">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><strong>Antrenman defteri</strong><nav id="nav" aria-label="Bölümler">
+<a href="#bugun">Bugün</a><a href="#yemek">Yemek</a><a href="#antrenman">Antrenman</a><a href="#gidisat">Gidişat</a><a href="#koc">Koç</a></nav>
+<a href="#program" class="gear">Program</a><a href="#ayar" class="gear">Hedefler</a></header>
+<p id="durum" role="status">Kayıtların yükleniyor…</p>
+
+<div id="gunbar"><button id="onceki" aria-label="Önceki gün">‹</button><b id="gunad"></b><button id="sonraki" aria-label="Sonraki gün">›</button><button id="bugune" hidden>Bugüne dön</button></div>
+
+<main>
+<p id="yedekuyari" class="uyari" hidden><span></span> <button data-yedek>Yedek al</button></p>
+<section id="s-kur" hidden><div class="dar"><h1>Defterini kur</h1><p>Birkaç cevap ver, günlük hedeflerin ve ilk programın hazır olsun. Sonra hepsini değiştirebilirsin.</p>
+<form id="kurform">
+ <div class="g3"><label>Boy, cm<input id="q-boy" inputmode="numeric" autocomplete="off"></label><label>Kilo, kg<input id="q-kilo" inputmode="decimal" autocomplete="off"></label><label>Yaş<input id="q-yas" inputmode="numeric" autocomplete="off"></label></div>
+ <label>Kalori formülü<select id="q-cins"><option value="">Seç</option><option value="5">Erkek formülü</option><option value="-161">Kadın formülü</option></select></label>
+ <label>Amacın<select id="q-amac"><option value="0.93">Kas kazanırken biraz yağ yakmak</option><option value="0.82">Yağ yakmak</option><option value="1">Kilomu korumak</option><option value="1.1">Kas kazanmak</option></select></label>
+ <label>Haftada kaç gün antrenman yapacaksın?<select id="q-gun"><option value="2">2 gün</option><option value="3" selected>3 gün</option><option value="4">4 gün</option><option value="5">5 veya 6 gün</option></select></label>
+ <label>Gün içinde ne kadar hareketlisin?<select id="q-is"><option value="0">Çoğunlukla otururum</option><option value="1">Ayaktayım, çok yürürüm</option></select></label>
+ <label>Program<select id="q-prog"><option value="hazir">Bana hazır bir başlangıç programı ver</option><option value="kendi">Programımı kendim gireceğim</option></select></label>
+ <label>Vitaminlerin, her satıra bir tane<textarea id="q-vit" rows="3" placeholder="D3 vitamini&#10;Omega 3"></textarea></label>
+ <label>Yemediğin şeyler, sakatlığın veya bilinmesi gerekenler<textarea id="q-not" rows="2" placeholder="Çiğ sebze yemem, sol omzum hassas"></textarea></label>
+ <p class="soluk">Hamileysen, sürekli bir hastalığın ya da yeme bozukluğu geçmişin varsa hedeflerini doktorun veya diyetisyeninle belirle.</p>
+ <p id="qmsg" role="alert"></p><div class="btns"><button class="ana">Defteri hazırla</button><button type="button" id="q-atla" class="hafif">Boş başla</button></div></form>
+ <h2>Başka cihazdan mı geliyorsun?</h2><p>Orada indirdiğin yedeği seç, kaldığın yerden devam et.</p><label class="dosya">Yedek dosyası seç<input type="file" data-yukle accept=".json,application/json"></label>
+ <h2>Kayıtların nerede durur?</h2><p>Yalnızca bu cihazdaki bu tarayıcıda. Hiçbir sunucuya gitmez, bu yüzden başka cihazda da görünmez. Tarayıcı verilerini silersen kayıtların da silinir, arada bir yedek al.</p>
+ <p>Telefonda siteyi ana ekrana ekle: iPhone’da Safari’nin Paylaş menüsünden, Android’de Chrome’un sağ üstteki üç nokta menüsünden. <b>iPhone’da bunu defteri kurmadan önce yap</b>, çünkü ana ekrandaki defter Safari’dekinden ayrı kayıt tutar.</p></div></section>
+<section id="s-bugun">
+ <div class="hero"><svg id="halter" viewBox="0 0 640 190" role="img" aria-label="Gün doldukça yüklenen halter"></svg><div id="okuma"></div></div>
+ <div class="cols">
+  <div>
+   <h2>Bugün ne var</h2><p id="planbugun" class="buyuk"></p><p id="skoracik" class="soluk"></p>
+   <details id="hareketler" hidden><summary>Hareketleri gör</summary><label>Antrenman günü<select id="progsec"></select></label><div id="proglist"></div><button id="kaydac" class="ana">Bu antrenmanı aç</button></details>
+   <h2>Toparlanma</h2><p id="topozet"></p><div id="toplist"></div>
+   <h2>Su</h2><p class="buyuk" id="suyaz"></p>
+   <div class="btns"><button data-su="250">+250 ml</button><button data-su="500">+500 ml</button><button data-su="-250" class="hafif">−250 ml</button></div>
+   <h2>Vitaminler</h2><div id="vitler"></div>
+  </div>
+  <form id="gunform"><h2>Nasıl uyudun?</h2>
+   <label class="dosya" hidden>Saatin ekran görüntüsünden doldur<input type="file" id="saat-file" accept="image/*" multiple></label><p id="saatmsg" class="soluk" role="status"></p>
+   <div class="g3"><label>Uyku, saat<input id="g-saat" inputmode="numeric" autocomplete="off"></label><label>Dakika<input id="g-dk" inputmode="numeric" autocomplete="off"></label><label>Derin uyku, dk<input id="g-derin" inputmode="numeric" autocomplete="off"></label></div>
+   <div id="olcekler"></div>
+   <div class="g3"><label>Dinlenik nabız<input id="g-nabiz" inputmode="numeric" autocomplete="off"></label><label>HRV, ms<input id="g-hrv" inputmode="numeric" autocomplete="off"></label><label>Kilo, kg<input id="g-kilo" inputmode="decimal" autocomplete="off"></label></div>
+   <label>Not<textarea id="g-not" rows="3" placeholder="Ağrı, stres, gün nasıl geçti"></textarea></label>
+   <button class="ana">Günü kaydet</button></form>
+ </div>
+</section>
+
+<section id="s-yemek" hidden><div class="cols">
+ <div><h2>Günün toplamı</h2><div id="makrolar"></div><div id="plan" hidden><h2 id="d-ad"></h2><p id="d-not" class="soluk"></p><div id="d-liste"></div></div><h2>Yediklerin</h2><div id="ogunler"></div></div>
+ <form id="yemekform"><h2 id="yf-baslik">Yemek ekle</h2>
+  <div class="yiy"><label>Yiyecek ara<input id="f-ad" list="f-liste" autocomplete="off" placeholder="Tavuk göğsü"></label><label>Gram<input id="f-g" inputmode="decimal" autocomplete="off"></label><button type="button" id="f-ekle">Ekle</button></div><datalist id="f-liste"></datalist><p id="fmsg" class="soluk" role="status">Listeden seç, gramını yaz. Kalori ve makrolar aşağıya eklenir.</p>
+  <details id="f-yeni"><summary>Listede olmayan yiyeceği ekle</summary><p class="soluk">Paketin arkasındaki 100 gram değerlerini yaz, bir daha listede çıkar.</p><label>Adı<input id="n-ad" autocomplete="off"></label><div class="g4"><label>Kalori<input id="n-k" inputmode="decimal" autocomplete="off"></label><label>Protein, g<input id="n-p" inputmode="decimal" autocomplete="off"></label><label>Karb, g<input id="n-c" inputmode="decimal" autocomplete="off"></label><label>Yağ, g<input id="n-f" inputmode="decimal" autocomplete="off"></label></div><button type="button" id="n-ekle">Yiyeceği kaydet</button></details>
+  <label>Ne yedin?<textarea id="y-ne" rows="3" placeholder="200 g ızgara tavuk, 150 g pişmiş pilav"></textarea></label>
+  <label class="dosya" hidden><span id="fotoad">Fotoğraf ekle</span><input type="file" id="y-file" accept="image/*"></label><img id="onizleme" alt="Seçilen yemek" hidden>
+  <button type="button" id="hesapla" hidden>Hesapla</button><p id="ymsg" class="soluk" role="status"></p>
+  <label>Öğün<select id="y-ogun"><option>Kahvaltı</option><option>Öğle</option><option>Akşam</option><option>Ara öğün</option></select></label>
+  <div class="g4"><label>Kalori<input id="y-k" inputmode="decimal" autocomplete="off"></label><label>Protein, g<input id="y-p" inputmode="decimal" autocomplete="off"></label><label>Karb, g<input id="y-c" inputmode="decimal" autocomplete="off"></label><label>Yağ, g<input id="y-f" inputmode="decimal" autocomplete="off"></label></div>
+  <div class="btns"><button class="ana">Yemeği kaydet</button><button type="button" id="plana" class="hafif">Planıma ekle</button><button type="button" id="yvazgec" class="hafif" hidden>Vazgeç</button></div>
+  <p class="soluk">Yiyecek değerleri USDA FoodData Central veritabanından, TempoLife derlemesiyle (CC-BY-4.0). Yaklaşıktır; paketli üründe etiketi esas al.</p><h3 id="sikbas" hidden>Sık yediklerin</h3><div id="sik" class="btns"></div></form>
+</div></section>
+
+<section id="s-antrenman" hidden><div class="cols">
+ <form id="kayit" hidden><h2>Antrenmanı kaydet</h2><label>Antrenman günü<select id="t-gun"></select></label>
+  <p class="soluk">Kiloları şimdiden yazabilirsin, taslak saklanır. Salonda tekrarları girip bitir. İlk setin kilosu alttaki boş setlere de yazılır. Tekrarı boş set kaydedilmez.</p>
+  <div id="t-liste"></div>
+  <label>Bugünlük başka hareket<input id="t-yeni" autocomplete="off"></label><button type="button" id="t-ekle" class="hafif">Hareketi ekle</button>
+  <div class="g3" id="t-son"><label>Süre, dk<input id="t-dk" inputmode="numeric" autocomplete="off"></label><label>Zorluk, 1-10<input id="t-rpe" inputmode="numeric" autocomplete="off"></label></div>
+  <label>Nasıl hissettirdi?<textarea id="t-his" rows="2"></textarea></label><p id="t-durum" class="soluk" role="status"></p>
+  <div class="btns"><button class="ana" id="t-bitir">Antrenmanı bitir</button><button type="button" id="t-sil" class="hafif">Taslağı sıfırla</button></div></form>
+ <div><h2>Antrenmanların</h2><div id="antlist"></div><h2>Hevy’den aktar</h2><p>Hevy’deki rutin adların Program bölümündeki gün adlarıyla (örneğin Push A) aynı olsun, böylece sıradaki gün kendiliğinden ilerler.</p><p>Hevy’de Profil, Ayarlar, “Export &amp; Import Data” yolundan antrenmanlarını dışa aktar ve dosyayı buradan seç. Daha önce aktarılanlar ikinci kez eklenmez.</p>
+  <label class="dosya">Hevy CSV dosyası seç<input type="file" id="hevy-file" accept=".csv,text/csv,text/plain"></label><p id="hmsg" class="soluk" role="status"></p>
+  <details id="elle"><summary>Yazarak ekle</summary><form id="antform"><h2 id="af-baslik">Elle ekle</h2><p class="soluk">Yukarıda seçili güne yazılır.</p>
+  <label class="dosya" id="hssl" hidden>Hevy ekran görüntüsünden doldur<input type="file" id="hss-file" accept="image/*" multiple></label>
+  <label>Antrenmanın adı<input id="a-ad" autocomplete="off" placeholder="Göğüs ve arka kol"></label>
+  <label>Her satıra bir hareket: ad, sonra kilo x tekrar<textarea id="a-set" rows="7" placeholder="Bench press 60x10 60x8 65x6&#10;Dips 0x12 0x10"></textarea></label>
+  <p id="aonizle" class="soluk" role="status"></p>
+  <div class="g3"><label>Süre, dk<input id="a-dk" inputmode="numeric" autocomplete="off"></label><label>Zorluk, 1-10<input id="a-rpe" inputmode="numeric" autocomplete="off"></label></div>
+  <label>Nasıl hissettirdi?<textarea id="a-his" rows="2" placeholder="Son set zordu, 1 tekrar daha çıkardı. Omuz iyiydi."></textarea></label>
+  <div class="btns"><button class="ana">Antrenmanı kaydet</button><button type="button" id="avazgec" class="hafif" hidden>Vazgeç</button></div></form></details></div>
+</div></section>
+
+<section id="s-gidisat" hidden><div class="ust"><h2>Gidişat</h2><label>Dönem<select id="donem"><option value="28">4 hafta</option><option value="90">3 ay</option><option value="365">1 yıl</option></select></label></div>
+ <p id="yukyorum" class="buyuk"></p><div class="grafikler" id="grafikler"></div>
+ <details><summary>Skorlar nasıl hesaplanıyor?</summary>
+ <p>Dinlenme skoru: uyku süresi 40, uyku kalitesi 20, enerji 15, dinlenik nabız 10, HRV 10 ağırlıkla ortalanır. Girmediğin değer hesaba katılmaz. Nabız ve HRV, son 21 gündeki kendi ortalamanla karşılaştırılır.</p>
+ <p>Toparlanma: ana ölçü, bir hareketin son iki seferinin önceki üç seferin ortalamasından yüzde 3’ten fazla düşük kalması. Nabız, HRV ve enerjinin 7 günlük ortalaması önceki 4 haftanla karşılaştırılır; yarım standart sapmayı aşan kötüleşme “İzle” olur. Kas ağrısı kaydedilir ama hesaba girmez, çünkü ağrının olmaması kasın toparlandığını göstermez.</p>
+ <p>Antrenman skoru: her hareketin yükü ve tahmini 1 tekrar gücü son üç seferinle karşılaştırılır. Aynı düzey 75, yüzde 10 artış 90 puandır.</p>
+ <p>Tahmini 1 tekrar gücü: Epley formülü, kilo × (1 + tekrar / 30), en fazla 12 tekrarlık setlerde.</p>
+ <p>Puan ağırlıkları, yüzde 3 sınırı ve uyku sınırı bu defter için seçildi, bilimsel olarak doğrulanmış bir ölçek değildir. Tek güne değil gidişata bak.</p></details>
+ <label class="secim">Hareket<select id="hareket"></select></label><div id="g-hareket"></div></section>
+
+<section id="s-koc" hidden><div class="dar"><h2>Yapay zekaya sor</h2><p>Bu defterin içinde yapay zeka yok. Sorunu seç, son 14 gününün özetiyle birlikte kopyalansın. Sonra ChatGPT, Gemini veya Claude gibi kullandığın bir uygulamaya yapıştır.</p><p class="soluk">Yapıştırdığın özet o şirkete gider; kilo, uyku ve notların da içindedir. Cevaplar tıbbi tavsiye yerine geçmez.</p>
+ <div class="btns" id="hazir"><button data-s="Bugünümü değerlendir. Dinlenmeme göre bugün antrenmanı nasıl yapmalıyım, neyi yemem gerekiyor?">Bugünü değerlendir</button><button data-s="Son haftamı değerlendir. İyi giden, kötü giden ve önümüzdeki hafta değiştirmem gereken en önemli şey nedir?">Haftayı değerlendir</button><button data-s="Programıma göre sıradaki antrenmanımı planla. Her hareket için kilo, set ve tekrar yaz, geçen sefere göre neyi neden artırdığını ya da sabit tuttuğunu tek cümleyle söyle.">Sıradaki antrenmanı planla</button></div>
+ <form id="kocform"><label>Kendi sorun<textarea id="k-yaz" rows="3"></textarea></label><button class="ana">Soruyu özetimle kopyala</button></form><p id="kmsg" role="status"></p><label id="k-kutu" hidden>Kopyalanan metin<textarea id="k-metin" rows="8" readonly></textarea></label></div></section>
+
+<section id="s-program" hidden><div class="cols"><div><h2 id="p-ad">Program</h2><p id="p-bos">Henüz program yok. Döngüdeki günleri yazarak başla.</p><p id="p-not"></p><p class="soluk">Değiştirmek istediğin harekete dokun.</p><div id="p-gunler"></div></div>
+ <div><form id="exform" hidden><h2 id="ex-bas"></h2><label>Hareket<input id="x-ad" autocomplete="off"></label><div class="g3"><label>Kas<input id="x-kas" list="kaslar" autocomplete="off"></label><label>Set<input id="x-set" inputmode="numeric" autocomplete="off"></label><label>Tekrar<input id="x-tek" autocomplete="off" placeholder="8-12"></label></div><datalist id="kaslar"></datalist><label>Not<textarea id="x-not" rows="3"></textarea></label><div class="btns"><button class="ana">Kaydet</button><button type="button" id="x-yuk" class="hafif">Yukarı al</button><button type="button" id="x-as" class="hafif">Aşağı al</button><button type="button" id="x-sil" class="hafif">Çıkar</button><button type="button" id="x-iptal" class="hafif">Kapat</button></div></form>
+ <h2>Haftalık set</h2><div id="hacimler"></div><button id="denetle">Programı yapay zekaya denetlet</button>
+ <form id="donguform"><h2>Döngü sırası</h2><label>Her satıra bir gün, dinlenme için “Dinlenme” yaz<textarea id="p-dongu" rows="9"></textarea></label><button class="ana">Döngüyü kaydet</button></form></div></div></section>
+
+<section id="s-ayar" hidden><p id="kurnot" class="uyari" hidden></p><form id="ayarform"><div class="cols"><div><h2>Günlük hedefler</h2>
+ <div class="g3"><label>Kalori<input id="h-k" inputmode="numeric" autocomplete="off"></label><label>Protein, g<input id="h-p" inputmode="numeric" autocomplete="off"></label><label>Karb, g<input id="h-c" inputmode="numeric" autocomplete="off"></label><label>Yağ, g<input id="h-f" inputmode="numeric" autocomplete="off"></label><label>Su, ml<input id="h-su" inputmode="numeric" autocomplete="off"></label><label>Uyku, saat<input id="h-uyku" inputmode="decimal" autocomplete="off"></label></div>
+ <label>Spora başlama tarihi<input type="date" id="h-bas"></label>
+ <label>Setlerin genelde nasıl biter?<select id="h-stil"><option value="yedek">1-2 tekrar yedekte kalır</option><option value="tukenis">Tükeniş ve ötesi</option></select></label>
+ <label>Amacın ve bilinmesi gerekenler<textarea id="h-amac" rows="3" placeholder="Yağ yakarken gücü korumak, sol omuz hassas"></textarea></label>
+ <details><summary>Hedefleri benim için hesapla</summary><div class="g3"><label>Boy, cm<input id="c-boy" inputmode="numeric" autocomplete="off"></label><label>Kilo, kg<input id="c-kilo" inputmode="decimal" autocomplete="off"></label><label>Yaş<input id="c-yas" inputmode="numeric" autocomplete="off"></label><label>Formül<select id="c-cins"><option value="5">Erkek</option><option value="-161">Kadın</option></select></label><label>Hareket<select id="c-akt"><option value="1.2">Masa başı</option><option value="1.375">Haftada 1-3 spor</option><option value="1.55" selected>Haftada 3-5 spor</option><option value="1.725">Haftada 6-7 spor</option></select></label><label>Amaç<select id="c-amac"><option value="0.82">Yağ yakmak</option><option value="0.93">Kas kazanırken biraz yağ yakmak</option><option value="1" selected>Korumak</option><option value="1.1">Kas kazanmak</option></select></label></div><button type="button" id="c-git">Hesapla ve yukarı yaz</button><p class="soluk">Mifflin-St Jeor formülüyle yaklaşık bir başlangıç. Kilonun gidişatına göre düzelt.</p></details></div>
+ <div><h2>Vitaminler</h2>
+ <label>Her satıra bir tane<textarea id="h-vit" rows="5" placeholder="D3 vitamini 1000 IU&#10;Omega 3&#10;Magnezyum"></textarea></label></div></div>
+ <div class="btns"><button class="ana">Hedefleri kaydet</button></div></form><div class="cols"><div><h2>Yedek</h2><p>Kayıtların yalnızca bu cihazda. Başka cihaza geçmek için yedeği indir, orada yükle.</p><p id="sonyedek" class="soluk"></p><div class="btns"><button data-yedek class="ana">Yedek al</button><label class="dosya">Yedek yükle<input type="file" data-yukle accept=".json,application/json"></label></div></div></div></section>
+</main>
+<dialog id="onay"><p id="onaymetin"></p><div class="btns"><button id="onayevet" class="ana">Yükle</button><button id="onayhayir" class="hafif">Vazgeç</button></div></dialog>
+<div id="tost" role="status" hidden><span></span><button hidden>Geri al</button></div>
+<script src="depo.js"></script><script src="yiyecek.js"></script><script src="sablon.js"></script><script src="app.js"></script>
+</body></html>
